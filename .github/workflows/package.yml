@@ -1,0 +1,26 @@
+name: Arch package
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, for example v1.0.2
+        required: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          [[ $TAG =~ ^v[0-9]+(\.[0-9]+)+$ ]]
+          mkdir out
+          docker run --rm -v "$PWD/packaging:/src:ro" -v "$PWD/out:/out" archlinux:base-devel bash /src/build-in-arch.sh "${TAG#v}"
+          cd out
+          sha256sum *.pkg.tar.zst | tee SHA256SUMS
+          gh release upload "$TAG" *.pkg.tar.zst SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
