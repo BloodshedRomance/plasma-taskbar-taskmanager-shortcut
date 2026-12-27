@@ -11,9 +11,24 @@ Installing does not change your menu. Turn it on as your normal user (the panel 
 
     plasma-taskbar-taskmanager-shortcut enable
 
-Use a specific app (its desktop file name without `.desktop`):
+### Switch from System Monitor to Mission Center
+
+    sudo pacman -S mission-center
+    plasma-taskbar-taskmanager-shortcut enable io.missioncenter.MissionCenter
+
+### Switch back to System Monitor
 
     plasma-taskbar-taskmanager-shortcut enable org.kde.plasma-systemmonitor
+
+### Use another app
+
+Give its desktop file name without `.desktop`:
+
+    plasma-taskbar-taskmanager-shortcut enable org.kde.kcalc
+
+With no app name, `enable` picks Mission Center if it is installed, otherwise System Monitor.
+
+### Turn it off
 
 **Before uninstalling**, go back to the normal menu, or the panel will have no right-click menu:
 
@@ -42,7 +57,7 @@ gsettings set $S performance-show-network-virtual false              # hide Dock
 These names are from Mission Center 1.2.0. Undo any of them with `gsettings reset $S <name>`, or all with
 `gsettings reset-recursively $S`.
 
-3. Turn on the panel menu entry: `plasma-taskbar-taskmanager-shortcut enable`
+3. Make the panel menu open it: `plasma-taskbar-taskmanager-shortcut enable io.missioncenter.MissionCenter`
 4. Bind Ctrl+Shift+Esc: open System Settings > Keyboard > Shortcuts, add Mission Center as an application,
    and give its launch action Ctrl+Shift+Esc.
 
