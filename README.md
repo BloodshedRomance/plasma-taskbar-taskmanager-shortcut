@@ -5,6 +5,12 @@ like on Windows 10 and 11. The usual panel entries stay, and the desktop menu is
 
 It opens [Mission Center](https://missioncenter.io) if installed, otherwise Plasma System Monitor, or any app you choose.
 
+<img src="https://raw.githubusercontent.com/BloodshedRomance/plasma-taskbar-taskmanager-shortcut/main/screenshots/task-manager-menu.png" width="620" alt="KDE Plasma 6 taskbar right-click menu on Arch Linux with the Windows-style Task Manager option highlighted">
+
+### Before and after
+
+<img src="https://raw.githubusercontent.com/BloodshedRomance/plasma-taskbar-taskmanager-shortcut/main/screenshots/before-after.png" width="736" alt="The Plasma taskbar menu before, without Task Manager, and after, with the Task Manager option highlighted">
+
 ## Install
 
 For Arch Linux and Arch-based systems such as CachyOS and EndeavourOS, running Plasma 6. Pick one:
