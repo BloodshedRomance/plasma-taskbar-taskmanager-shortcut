@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Name": "Standard Menu with Task Manager",
+        "Description": "The normal Plasma panel menu plus a Task Manager entry",
+        "Icon": "utilities-system-monitor",
+        "License": "LGPL-2.0-or-later"
+    }
+}

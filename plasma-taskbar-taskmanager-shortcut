@@ -1,0 +1,38 @@
+#!/bin/bash
+# SPDX-License-Identifier: LGPL-2.0-or-later
+# Switch the Plasma panel right-click menu to the Task Manager version, or back.
+set -euo pipefail
+file=plasma-org.kde.plasma.desktop-appletsrc
+trigger='RightButton;NoModifier'
+
+usage() {
+    echo "Usage: plasma-taskbar-taskmanager-shortcut enable [app-id] | disable"
+    echo "  app-id: desktop file name without .desktop, e.g. org.kde.plasma-systemmonitor"
+    exit "${1:-1}"
+}
+
+apply() { # plugin [app-id]
+    # plasmashell rewrites this file on exit, so it must be stopped first.
+    systemctl --user stop plasma-plasmashell.service
+    trap 'systemctl --user start plasma-plasmashell.service' EXIT
+    # Containment types: 1 = panel, 2 = custom panel
+    local type
+    for type in 1 2; do
+        if [[ $type == 2 && -z $(kreadconfig6 --file "$file" --group ActionPlugins --group 2 --key "$trigger") ]]; then
+            continue
+        fi
+        kwriteconfig6 --file "$file" --group ActionPlugins --group "$type" --key "$trigger" "$1"
+        if [[ -n ${2:-} ]]; then
+            kwriteconfig6 --file "$file" --group ActionPlugins --group "$type" --group "$trigger" --key app "$2"
+        else
+            kwriteconfig6 --file "$file" --group ActionPlugins --group "$type" --group "$trigger" --key app --delete
+        fi
+    done
+}
+
+case ${1:-} in
+    enable) [[ $# -le 2 ]] || usage; apply plasma-taskbar-taskmanager-shortcut "${2:-}" ;;
+    disable) [[ $# -eq 1 ]] || usage; apply org.kde.contextmenu ;;
+    -h|--help) usage 0 ;;
+    *) usage ;;
+esac
