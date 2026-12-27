@@ -7,24 +7,26 @@ It opens [Mission Center](https://missioncenter.io) if installed, otherwise Plas
 
 ## Use
 
-Installing does not change your menu. Turn it on as your normal user (the panel reloads):
+**After installing, run this to enable it** (without `sudo`). Your taskbar will disappear for a moment while it reloads:
 
     plasma-taskbar-taskmanager-shortcut enable
 
-### Switch from System Monitor to Mission Center
+### Switch from System Monitor to Mission Center - Windows 11 style
 
     sudo pacman -S mission-center
     plasma-taskbar-taskmanager-shortcut enable io.missioncenter.MissionCenter
 
-### Switch back to System Monitor
+### Switch back to System Monitor - Default
 
     plasma-taskbar-taskmanager-shortcut enable org.kde.plasma-systemmonitor
 
-### Use another app
+### Use another app - Optional
 
-Give its desktop file name without `.desktop`:
+The menu entry can open any app you like. Use the app's desktop file name without `.desktop`. For example, this opens the calculator:
 
     plasma-taskbar-taskmanager-shortcut enable org.kde.kcalc
+
+**The menu entry will still say "Task Manager"**, whichever app you choose. Only its icon and the app it opens change.
 
 With no app name, `enable` picks Mission Center if it is installed, otherwise System Monitor.
 
