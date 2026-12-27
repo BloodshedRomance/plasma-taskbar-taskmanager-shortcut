@@ -7,10 +7,22 @@ It opens [Mission Center](https://missioncenter.io) if installed, otherwise Plas
 
 ## Install
 
-It is on the [AUR](https://aur.archlinux.org/packages/plasma-taskbar-taskmanager-shortcut), for Arch Linux and
-Arch-based systems such as CachyOS and EndeavourOS running Plasma 6:
+For Arch Linux and Arch-based systems such as CachyOS and EndeavourOS, running Plasma 6. Pick one:
+
+### From the AUR - Recommended
+
+Your AUR helper will also keep it updated:
 
     paru -S plasma-taskbar-taskmanager-shortcut
+
+### From GitHub - No AUR helper needed
+
+Download the ready-made package from the [latest release](https://github.com/BloodshedRomance/plasma-taskbar-taskmanager-shortcut/releases/latest) and install it:
+
+    curl -LO https://github.com/BloodshedRomance/plasma-taskbar-taskmanager-shortcut/releases/latest/download/plasma-taskbar-taskmanager-shortcut-x86_64.pkg.tar.zst
+    sudo pacman -U ./plasma-taskbar-taskmanager-shortcut-x86_64.pkg.tar.zst
+
+`pacman -Syu` does not update a package installed this way. To update, run the same two commands again.
 
 ## Use
 
