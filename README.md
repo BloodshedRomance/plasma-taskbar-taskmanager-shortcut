@@ -65,6 +65,10 @@ If the menu disappears after a Plasma update, rebuild the package and run `enabl
 
 ## Set up Mission Center like the Windows 11 Task Manager
 
+This is what it looks like after the steps below (drive names covered):
+
+<img src="https://raw.githubusercontent.com/BloodshedRomance/plasma-taskbar-taskmanager-shortcut/main/screenshots/mission-center-cpu.png" width="800" alt="Mission Center on Arch Linux set up like the Windows 11 Task Manager: a graph for every CPU core, with memory, drives, network and GPU in the sidebar">
+
 1. Install it: `sudo pacman -S mission-center`
 2. Close Mission Center if it is open, then run:
 
@@ -80,6 +84,8 @@ gsettings set $S apps-page-remember-column-order true                # keep the 
 gsettings set $S apps-page-hide-is-zero true                         # gray out zeros
 gsettings set $S performance-show-network-virtual false              # hide Docker/virtual adapters
 ```
+
+If a Docker or virtual adapter still shows up, restart Mission Center. Adapters created while it is open can appear anyway.
 
 These names are from Mission Center 1.2.0. Undo any of them with `gsettings reset $S <name>`, or all with
 `gsettings reset-recursively $S`.
