@@ -1,9 +1,16 @@
-# Plasma Taskbar Task Manager Shortcut
+# Windows-style Task Manager shortcut for Arch Linux (KDE Plasma 6)
 
-Right-click an empty part of the KDE Plasma 6 panel and pick **Task Manager**, like on Windows.
-The usual panel entries stay, and the desktop menu is not changed.
+Miss the Windows Task Manager on Arch Linux? This adds **Task Manager** to the KDE Plasma taskbar's right-click menu,
+like on Windows 10 and 11. The usual panel entries stay, and the desktop menu is not changed.
 
 It opens [Mission Center](https://missioncenter.io) if installed, otherwise Plasma System Monitor, or any app you choose.
+
+## Install
+
+It is on the [AUR](https://aur.archlinux.org/packages/plasma-taskbar-taskmanager-shortcut), for Arch Linux and
+Arch-based systems such as CachyOS and EndeavourOS running Plasma 6:
+
+    paru -S plasma-taskbar-taskmanager-shortcut
 
 ## Use
 
