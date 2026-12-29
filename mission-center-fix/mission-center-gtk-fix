@@ -1,0 +1,91 @@
+#!/bin/bash
+# SPDX-License-Identifier: LGPL-2.0-or-later
+# Stop Mission Center from slowing down and hanging when it is left open.
+# Builds a private GTK with the upstream fix for GTK bug #8493. Only Mission Center uses it.
+set -euo pipefail
+
+here=$(dirname "$(readlink -f "$0")")
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+dest=$data/mission-center-gtk-fix
+entry=io.missioncenter.MissionCenter.desktop
+system_entry=/usr/share/applications/$entry
+user_entry=$data/applications/$entry
+packages=(git meson ninja gcc pkgconf glib2-devel sassc shaderc vulkan-headers wayland-protocols)
+
+die() { echo "$*" >&2; exit 1; }
+
+install_fix() {
+    [[ $EUID -ne 0 ]] || die "Run this without sudo."
+    [[ -x /usr/bin/missioncenter && -f $system_entry ]] || die "Install Mission Center first: sudo pacman -S mission-center"
+    local version missing
+    version=$(pkg-config --modversion gtk4)
+    [[ $version == 4.24.* ]] || die "This fix is for GTK 4.24. You have $version. GTK 4.25 and newer already include it."
+    missing=$(pacman -T "${packages[@]}" || true)
+    [[ -z $missing ]] || die "Install the build tools first: sudo pacman -S --needed --asdeps ${missing//$'\n'/ }"
+    if [[ -e $user_entry ]] && ! grep -qF "$dest/missioncenter" "$user_entry"; then
+        die "You already have your own $user_entry. Move it away first."
+    fi
+
+    work=$(mktemp -d "${TMPDIR:-/var/tmp}/mission-center-gtk-fix.XXXXXX")
+    trap 'rm -rf "$work"' EXIT
+    git -c advice.detachedHead=false clone --depth 1 --branch "$version" https://gitlab.gnome.org/GNOME/gtk.git "$work/gtk"
+    git -C "$work/gtk" apply "$here/gtk-hidden-lists.patch"
+    CFLAGS="-O2 -DG_DISABLE_CAST_CHECKS" meson setup "$work/build" "$work/gtk" --prefix=/usr --libdir=lib \
+        --buildtype=plain --wrap-mode=nofallback -Dintrospection=disabled -Dmedia-gstreamer=disabled \
+        -Dbuild-demos=false -Dbuild-examples=false -Dbuild-tests=false -Dbuild-testsuite=false
+    local target
+    target=$(ninja -C "$work/build" -t targets all | sed -nE 's,^(gtk/libgtk-4\.so\.1\.[0-9]+\.[0-9]+): .*,\1,p')
+    nice ninja -C "$work/build" "$target"
+
+    mkdir -p "$dest/lib" "$data/applications"
+    install -sm755 "$work/build/$target" "$dest/lib/libgtk-4.so.1.new"
+    mv -f "$dest/lib/libgtk-4.so.1.new" "$dest/lib/libgtk-4.so.1"
+    cat > "$dest/missioncenter" <<'EOF'
+#!/bin/bash
+# Start Mission Center with the patched GTK next to this script. Use the system GTK
+# instead once it includes the fix (4.25+), or if the patched one no longer loads.
+lib=$(dirname "$(readlink -f "$0")")/lib
+app=/usr/bin/missioncenter
+v=$(readlink -f /usr/lib/libgtk-4.so.1); v=${v##*.so.1.}; v=${v%%.*}
+if [[ $v =~ ^[0-9]+$ ]] && (( v < 2500 )) && [[ -r $lib/libgtk-4.so.1 ]] &&
+    ! LD_LIBRARY_PATH=$lib ldd -r "$app" 2>&1 | grep -qE 'not found|undefined symbol'; then
+    export LD_LIBRARY_PATH=$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+fi
+exec "$app" "$@"
+EOF
+    chmod 755 "$dest/missioncenter"
+    sed "s|^Exec=missioncenter|Exec=\"$dest/missioncenter\"|" "$system_entry" > "$user_entry"
+    grep -qF "$dest/missioncenter" "$user_entry" || { rm -f "$user_entry"; die "Could not change the Mission Center app entry."; }
+    refresh
+    echo "Done. Close Mission Center if it is open, then start it again."
+}
+
+uninstall_fix() {
+    if [[ -e $user_entry ]] && grep -qF "$dest/missioncenter" "$user_entry"; then rm -f "$user_entry"; fi
+    rm -rf "$dest"
+    refresh
+    echo "Removed. Mission Center uses the system GTK again the next time it starts."
+}
+
+status_fix() {
+    local pids pid
+    if [[ -r $dest/lib/libgtk-4.so.1 ]]; then echo "Installed in $dest"; else echo "Not installed"; fi
+    pids=$(pgrep -x -u "$UID" missioncenter || true)
+    [[ -n $pids ]] || echo "Mission Center is not running"
+    for pid in $pids; do
+        if grep -qF "$dest/lib/libgtk-4.so.1" "/proc/$pid/maps"; then
+            echo "Mission Center (PID $pid) is using the patched GTK"
+        else
+            echo "Mission Center (PID $pid) is using the system GTK"
+        fi
+    done
+}
+
+refresh() { if command -v kbuildsycoca6 >/dev/null; then kbuildsycoca6 >/dev/null 2>&1 || true; fi; }
+
+case ${1:-} in
+    install) install_fix ;;
+    uninstall) uninstall_fix ;;
+    status) status_fix ;;
+    *) echo "Usage: mission-center-gtk-fix install | uninstall | status"; exit 1 ;;
+esac
