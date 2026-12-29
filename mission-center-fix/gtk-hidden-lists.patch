@@ -1,0 +1,49 @@
+From d19101ba7b88d1ae35f03fad64b7ce390fa6a139 Mon Sep 17 00:00:00 2001
+From: CarsonBurke
+Date: Wed, 21 Oct 2026 21:45:01 -0700
+Subject: [PATCH] listitemmanager: Collect removed tiles in unmapped views
+
+Removed tiles must retain their areas until allocation for mapped views. Unmapped views do not receive allocations, so repeated item or section changes can grow the tile tree without bound even when the model size remains fixed.
+
+Collect obsolete tiles after each completed structural model change when the view is unmapped. Keep the existing allocation-based collection for mapped views, and cover item churn, tracker ranges, section boundaries, and sections-only changes with bounded-tree regressions.
+
+Part-of: <https://gitlab.gnome.org/GNOME/gtk/-/merge_requests/10548>
+
+[Backport: test changes left out, they do not apply to GTK 4.24.]
+---
+diff --git a/gtk/gtklistitemmanager.c b/gtk/gtklistitemmanager.c
+index 5dab5df15f0..6bbea6fab48 100644
+--- a/gtk/gtklistitemmanager.c
++++ b/gtk/gtklistitemmanager.c
+@@ -1132,6 +1132,13 @@ gtk_list_item_manager_gc_tiles (GtkListItemManager *self)
+     }
+ }
+ 
++static void
++gtk_list_item_manager_gc_unmapped (GtkListItemManager *self)
++{
++  if (!gtk_widget_get_mapped (self->widget))
++    gtk_list_item_manager_gc_tiles (self);
++}
++
+ static void
+ gtk_list_item_manager_release_items (GtkListItemManager *self,
+                                      GtkListItemChange  *change)
+@@ -1613,6 +1620,8 @@ gtk_list_item_manager_model_items_changed_cb (GListModel         *model,
+ 
+   gtk_list_item_change_finish (&change);
+ 
++  gtk_list_item_manager_gc_unmapped (self);
++
+   gtk_widget_queue_resize (self->widget);
+ }
+ 
+@@ -1693,6 +1702,8 @@ gtk_list_item_manager_model_sections_changed_cb (GListModel         *model,
+ 
+   gtk_list_item_change_finish (&change);
+ 
++  gtk_list_item_manager_gc_unmapped (self);
++
+   gtk_widget_queue_resize (GTK_WIDGET (self->widget));
+ }
+ 

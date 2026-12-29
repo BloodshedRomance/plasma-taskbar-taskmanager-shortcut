@@ -94,6 +94,33 @@ These names are from Mission Center 1.2.0. Undo any of them with `gsettings rese
 4. Bind Ctrl+Shift+Esc: open System Settings > Keyboard > Shortcuts, add Mission Center as an application,
    and give its launch action Ctrl+Shift+Esc.
 
+### Fix: Mission Center slows down or hangs when left open
+
+If you leave Mission Center open for hours, it can use a full CPU core and gigabytes of memory, then stop responding.
+The cause is [a GTK bug](https://gitlab.gnome.org/GNOME/gtk/-/issues/8493): while the Apps list is hidden, rows for closed programs
+are never cleaned up. GTK 4.25 fixes it, but GTK 4.24 does not have the fix. Check yours with `pacman -Q gtk4`.
+
+**Quick workaround:** close Mission Center and open it again.
+
+**To keep it open on GTK 4.24**, build a patched GTK that only Mission Center uses. The rest of your system keeps the normal one:
+
+    sudo pacman -S --needed --asdeps git base-devel meson glib2-devel sassc shaderc vulkan-headers wayland-protocols
+    git clone https://github.com/BloodshedRomance/plasma-taskbar-taskmanager-shortcut.git
+    cd plasma-taskbar-taskmanager-shortcut
+    ./mission-center-fix/mission-center-gtk-fix install
+
+Then close Mission Center and open it again. The panel menu, Ctrl+Shift+Esc and the start menu all use the patched version;
+typing `missioncenter` in a terminal does not. To check that the running copy has the fix:
+
+    ./mission-center-fix/mission-center-gtk-fix status
+
+With the test program from the GTK bug report, updating a hidden list became about 20 times slower over 38,000 changes on
+GTK 4.24.2. With the fix, the speed and memory use stayed flat.
+
+It goes back to the system GTK by itself once you have GTK 4.25 or newer. You can then remove it:
+
+    ./mission-center-fix/mission-center-gtk-fix uninstall
+
 ### Where things are
 
 | Windows 11 | Mission Center |
